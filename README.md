@@ -1,22 +1,12 @@
 # Mixture of Experts (MoE) from Scratch
 
-<!--
-  Banner asset: save as docs/images/readme-banner.png (repo ships docs/images/ only).
-  Suggested source from the post's figures: transformer_moe_focus.png — highlights MoE replacing FFN blocks.
-  Alternative: ffn_vs_moe.png — side-by-side dense FFN vs MoE block.
-  Until that file exists, GitHub may show a broken image tile—safe to ignore locally or comment out the <p> block.
--->
-<p align="center">
-  <img src="docs/images/readme-banner.png" alt="Transformer stack with MoE layers replacing feed-forward blocks" width="720" />
-</p>
-
-Companion code for the blog post **[Mixture of Experts (MoE) from Scratch](https://example.com/blog/moe-from-scratch)** — replace the URL when the article is live.
+This is a from scratch Mixture of Experts (MoE) implementation in PyTorch. It's the code for a walkthrough on **[Mixture of Experts (MoE) from Scratch](https://abeard.ai/blog/moe-from-scratch)**
 
 For years the default story was “scale is all you need”: more data, more compute, more parameters. In a **dense** transformer, though, essentially **every parameter participates in every token prediction**, so capacity and per-step compute climb together. That raises a different question: *do we need the whole network on every forward pass?*
 
-**Mixture-of-Experts** models relax that coupling: they keep the transformer backbone but swap dense feed-forward blocks for **sparse MoE layers**—a router sends each token to only a handful of small expert FFNs. Total parameter count can grow dramatically while **active** compute per token stays modest, which is why MoEs show up in many large open-weight LLMs today.
+**Mixture-of-Experts** models relax that coupling: they keep the transformer backbone but swap dense feed-forward blocks for **sparse MoE layers**. A router sends each token to only a handful of small expert FFNs. Total parameter count can grow dramatically while **active** compute per token stays modest, which is why MoEs show up in many large open-weight LLMs today.
 
-This repository is the **from-scratch PyTorch implementation** behind that walkthrough: a decoder LM on TinyStories, a dense baseline for comparison, routing/load-balance metrics, and the training plots you’d want before debugging your own MoE.
+This repository is the **from-scratch PyTorch implementation** behind that walkthrough: a decoder model on TinyStories, a dense baseline for comparison, routing/load-balance metrics and some simple training plots.
 
 ---
 
