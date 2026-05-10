@@ -18,5 +18,9 @@ checkpoints/
 # Plot images produced by plot_metrics.py (keep graphs/sources only if desired)
 plots/**/*.png
 
+# Architecture diagram generator + generated Mermaid
+scripts/moe_arch_diagram.py
+artifacts/moe_architecture.mmd
+
 # OS
 .DS_Store
