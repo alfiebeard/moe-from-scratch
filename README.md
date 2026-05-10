@@ -1,6 +1,6 @@
 # MoE From Scratch
 
-A small Mixture-of-Experts language model in PyTorch, trained on TinyStories alongside a dense baseline—useful for studying routing, load balancing, and training dynamics.
+A small Mixture-of-Experts (MoE) language model in PyTorch, trained on TinyStories alongside a dense baseline, useful for understanding MoEs routing, load balancing and training dynamics.
 
 ## Install
 
@@ -43,7 +43,7 @@ Lockfile: `uv.lock` pins the resolved environment—commit it. After editing dep
 
 ### Inference device
 
-In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None` for auto**: CUDA when available, else Apple **MPS**, else **CPU**. That order matches what most people want on servers (GPU), Mac laptops (MPS), and everywhere else (CPU). Override with `"cuda"`, `"mps"`, or `"cpu"` when you need a fixed backend.
+In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None` for auto**: CUDA when available, else Apple **MPS**, else **CPU**. That order matches what most people want on servers (GPU), Mac laptops (MPS) and everywhere else (CPU). Override with `"cuda"`, `"mps"`, or `"cpu"` when you need a fixed backend.
 
 ## Layout
 
@@ -55,10 +55,9 @@ In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None`
 | `run_inference.py` | Load checkpoint and generate text |
 | `plot_metrics.py` | Plot `runs/<name>/metrics.json` (needs `--extra plot`) |
 | `POST_VISUALS.md` | Notes on figures and logging for write-ups |
-| `eval.py` | Stub sketch for standalone split eval (metrics today live in training loops) |
 
 Generated locally (gitignored): `runs/`, `checkpoints/`, `.cache/`, `plots/**/*.png`.
 
 ## License
 
-MIT—see `LICENSE`.
+MIT, see `LICENSE`.
