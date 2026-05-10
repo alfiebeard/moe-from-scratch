@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training outputs
+runs/
+checkpoints/
+
+# Local tokenizer / token buffer caches (see src/data.py)
+.cache/
+
+# Plot images produced by plot_metrics.py (keep graphs/sources only if desired)
+plots/**/*.png
+
+# OS
+.DS_Store

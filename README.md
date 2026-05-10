@@ -1,0 +1,64 @@
+# MoE From Scratch
+
+A small Mixture-of-Experts language model in PyTorch, trained on TinyStories alongside a dense baseline—useful for studying routing, load balancing, and training dynamics.
+
+## Install
+
+Requires [uv](https://docs.astral.sh/uv/). From the repo root:
+
+```bash
+uv sync
+```
+
+If resolution fails on **torch** for your OS (unusual CPU/OS combos), install the CPU/GPU wheel [from PyTorch](https://pytorch.org), then align `torch` in `pyproject.toml` or pin in `uv.lock` for your machine.
+
+Training and inference use the dependencies above. To plot metrics (`plot_metrics.py`), install the optional plotting stack:
+
+```bash
+uv sync --extra plot
+```
+
+Activate the virtualenv if you prefer not to prefix commands with `uv run`:
+
+```bash
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```
+
+Editable install (optional): `uv pip install -e .` puts the `src` package on your path while you hack on modules.
+
+## Run
+
+```bash
+python train_dense.py    # configs/dense.yaml
+python train_moe.py      # configs/moe.yaml
+python run_inference.py  # edit defaults at top of file (checkpoint path, prompt, device)
+python plot_metrics.py <run_dir_name>   # e.g. moe_20260428_213736 (folder under runs/)
+```
+
+Lockfile: `uv.lock` pins the resolved environment—commit it. After editing dependencies in `pyproject.toml`, run `uv lock` (or use `uv add` / `uv remove`).
+
+### Dependency drift (plotting)
+
+`plot_metrics.py` imports **matplotlib**, which is not part of the core training stack. Keeping it in `[project.optional-dependencies]` under `plot` avoids installing it when you only train. If `plot_metrics.py` fails with `ModuleNotFoundError: matplotlib`, run `uv sync --extra plot`.
+
+### Inference device
+
+In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None` for auto**: CUDA when available, else Apple **MPS**, else **CPU**. That order matches what most people want on servers (GPU), Mac laptops (MPS), and everywhere else (CPU). Override with `"cuda"`, `"mps"`, or `"cpu"` when you need a fixed backend.
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `src/` | Models, data loading, metrics utilities |
+| `configs/` | Training YAML |
+| `train_dense.py`, `train_moe.py` | Entry points |
+| `run_inference.py` | Load checkpoint and generate text |
+| `plot_metrics.py` | Plot `runs/<name>/metrics.json` (needs `--extra plot`) |
+| `POST_VISUALS.md` | Notes on figures and logging for write-ups |
+| `eval.py` | Stub sketch for standalone split eval (metrics today live in training loops) |
+
+Generated locally (gitignored): `runs/`, `checkpoints/`, `.cache/`, `plots/**/*.png`.
+
+## License
+
+MIT—see `LICENSE`.

@@ -1,0 +1,604 @@
+digraph {
+	graph [size="81.89999999999999,81.89999999999999"]
+	node [align=left fontname=monospace fontsize=10 height=0.2 ranksep=0.1 shape=box style=filled]
+	6139634768 [label="
+ ()" fillcolor=darkolivegreen1]
+	6138936768 [label=AddBackward0]
+	6138935712 -> 6138936768
+	6138935712 [label=SumBackward0]
+	6138932160 -> 6138935712
+	6138932160 [label=UnsafeViewBackward0]
+	6138927456 -> 6138932160
+	6138927456 [label=MmBackward0]
+	6138931008 -> 6138927456
+	6138931008 [label=ViewBackward0]
+	6138930528 -> 6138931008
+	6138930528 [label=NativeLayerNormBackward0]
+	6138922368 -> 6138930528
+	6138922368 [label=AddBackward0]
+	6138922560 -> 6138922368
+	6138922560 [label=AddBackward0]
+	6138922272 -> 6138922560
+	6138922272 [label=AddBackward0]
+	6138931296 -> 6138922272
+	6138931296 [label=AddBackward0]
+	6138934368 -> 6138931296
+	6138934368 [label=AddBackward0]
+	6138925488 -> 6138934368
+	6138925488 [label=EmbeddingBackward0]
+	6138929904 -> 6138925488
+	6139508208 [label="token_embedding.embedding.weight
+ (10000, 256)" fillcolor=lightblue]
+	6139508208 -> 6138929904
+	6138929904 [label=AccumulateGrad]
+	6138929136 -> 6138934368
+	6138929136 [label=UnsqueezeBackward0]
+	6138929088 -> 6138929136
+	6138929088 [label=EmbeddingBackward0]
+	6138931152 -> 6138929088
+	6139508304 [label="position_embedding.embedding.weight
+ (256, 256)" fillcolor=lightblue]
+	6139508304 -> 6138931152
+	6138931152 [label=AccumulateGrad]
+	6138931200 -> 6138931296
+	6138931200 [label=ViewBackward0]
+	6138925440 -> 6138931200
+	6138925440 [label=AddmmBackward0]
+	6138933936 -> 6138925440
+	6139510704 [label="blocks.0.attn.out_proj.bias
+ (256)" fillcolor=lightblue]
+	6139510704 -> 6138933936
+	6138933936 [label=AccumulateGrad]
+	6138933888 -> 6138925440
+	6138933888 [label=ViewBackward0]
+	6138933840 -> 6138933888
+	6138933840 [label=ViewBackward0]
+	6138933648 -> 6138933840
+	6138933648 [label=CloneBackward0]
+	6138921984 -> 6138933648
+	6138921984 [label=TransposeBackward0]
+	6139037296 -> 6138921984
+	6139037296 [label=UnsafeViewBackward0]
+	6139036912 -> 6139037296
+	6139036912 [label=BmmBackward0]
+	6139035712 -> 6139036912
+	6139035712 [label=ViewBackward0]
+	6139035856 -> 6139035712
+	6139035856 [label=ExpandBackward0]
+	6139037200 -> 6139035856
+	6139037200 [label=SoftmaxBackward0]
+	6139037440 -> 6139037200
+	6139037440 [label=MaskedFillBackward0]
+	6139037104 -> 6139037440
+	6139037104 [label=DivBackward0]
+	6139037008 -> 6139037104
+	6139037008 [label=UnsafeViewBackward0]
+	6139036816 -> 6139037008
+	6139036816 [label=BmmBackward0]
+	6139036720 -> 6139036816
+	6139036720 [label=ReshapeAliasBackward0]
+	6139036576 -> 6139036720
+	6139036576 [label=ExpandBackward0]
+	6139036480 -> 6139036576
+	6139036480 [label=TransposeBackward0]
+	6139036000 -> 6139036480
+	6139036000 [label=ViewBackward0]
+	6139036096 -> 6139036000
+	6139036096 [label=SplitBackward0]
+	6139036192 -> 6139036096
+	6139036192 [label=ViewBackward0]
+	6139036288 -> 6139036192
+	6139036288 [label=AddmmBackward0]
+	6139036384 -> 6139036288
+	6139510512 [label="blocks.0.attn.qkv_proj.bias
+ (768)" fillcolor=lightblue]
+	6139510512 -> 6139036384
+	6139036384 [label=AccumulateGrad]
+	6139036336 -> 6139036288
+	6139036336 [label=ViewBackward0]
+	6139043248 -> 6139036336
+	6139043248 [label=NativeLayerNormBackward0]
+	6138934368 -> 6139043248
+	6139043440 -> 6139043248
+	6139510224 [label="blocks.0.norm1.weight
+ (256)" fillcolor=lightblue]
+	6139510224 -> 6139043440
+	6139043440 [label=AccumulateGrad]
+	6139043392 -> 6139043248
+	6139510320 [label="blocks.0.norm1.bias
+ (256)" fillcolor=lightblue]
+	6139510320 -> 6139043392
+	6139043392 [label=AccumulateGrad]
+	6139036672 -> 6139036288
+	6139036672 [label=TBackward0]
+	6139040704 -> 6139036672
+	6139510416 [label="blocks.0.attn.qkv_proj.weight
+ (768, 256)" fillcolor=lightblue]
+	6139510416 -> 6139040704
+	6139040704 [label=AccumulateGrad]
+	6139036768 -> 6139036816
+	6139036768 [label=ReshapeAliasBackward0]
+	6139035952 -> 6139036768
+	6139035952 [label=ExpandBackward0]
+	6139036144 -> 6139035952
+	6139036144 [label=TransposeBackward0]
+	6139043200 -> 6139036144
+	6139043200 [label=TransposeBackward0]
+	6139040800 -> 6139043200
+	6139040800 [label=ViewBackward0]
+	6139036096 -> 6139040800
+	6139036864 -> 6139036912
+	6139036864 [label=ReshapeAliasBackward0]
+	6139037392 -> 6139036864
+	6139037392 [label=ExpandBackward0]
+	6139037056 -> 6139037392
+	6139037056 [label=TransposeBackward0]
+	6139035760 -> 6139037056
+	6139035760 [label=ViewBackward0]
+	6139036096 -> 6139035760
+	6138929232 -> 6138925440
+	6138929232 [label=TBackward0]
+	6138933744 -> 6138929232
+	6139510608 [label="blocks.0.attn.out_proj.weight
+ (256, 256)" fillcolor=lightblue]
+	6139510608 -> 6138933744
+	6138933744 [label=AccumulateGrad]
+	6138929184 -> 6138922272
+	6138929184 [label=ViewBackward0]
+	6138930096 -> 6138929184
+	6138930096 [label=IndexPutBackward0]
+	6138933792 -> 6138930096
+	6138933792 [label=IndexPutBackward0]
+	6139037488 -> 6138933792
+	6139037488 [label=IndexPutBackward0]
+	6139036960 -> 6139037488
+	6139036960 [label=IndexPutBackward0]
+	6139035808 -> 6139036960
+	6139035808 [label=AddmmBackward0]
+	6139043344 -> 6139035808
+	6139508880 [label="blocks.0.ffn.experts.0.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139508880 -> 6139043344
+	6139043344 [label=AccumulateGrad]
+	6139036240 -> 6139035808
+	6139036240 [label=GeluBackward0]
+	6139040752 -> 6139036240
+	6139040752 [label=AddmmBackward0]
+	6139040944 -> 6139040752
+	6139508688 [label="blocks.0.ffn.experts.0.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139508688 -> 6139040944
+	6139040944 [label=AccumulateGrad]
+	6139040896 -> 6139040752
+	6139040896 [label=IndexBackward0]
+	6139041040 -> 6139040896
+	6139041040 [label=ViewBackward0]
+	6139041232 -> 6139041040
+	6139041232 [label=NativeLayerNormBackward0]
+	6138931296 -> 6139041232
+	6139041328 -> 6139041232
+	6139625648 [label="blocks.0.norm2.weight
+ (256)" fillcolor=lightblue]
+	6139625648 -> 6139041328
+	6139041328 [label=AccumulateGrad]
+	6139041280 -> 6139041232
+	6139625744 [label="blocks.0.norm2.bias
+ (256)" fillcolor=lightblue]
+	6139625744 -> 6139041280
+	6139041280 [label=AccumulateGrad]
+	6139040848 -> 6139040752
+	6139040848 [label=TBackward0]
+	6139041136 -> 6139040848
+	6139508592 [label="blocks.0.ffn.experts.0.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139508592 -> 6139041136
+	6139041136 [label=AccumulateGrad]
+	6139036048 -> 6139035808
+	6139036048 [label=TBackward0]
+	6139041184 -> 6139036048
+	6139508784 [label="blocks.0.ffn.experts.0.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139508784 -> 6139041184
+	6139041184 [label=AccumulateGrad]
+	6139037344 -> 6139037488
+	6139037344 [label=ViewBackward0]
+	6139040992 -> 6139037344
+	6139040992 [label=AddmmBackward0]
+	6139041424 -> 6139040992
+	6139509264 [label="blocks.0.ffn.experts.1.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139509264 -> 6139041424
+	6139041424 [label=AccumulateGrad]
+	6139041376 -> 6139040992
+	6139041376 [label=GeluBackward0]
+	6139041088 -> 6139041376
+	6139041088 [label=AddmmBackward0]
+	6139046032 -> 6139041088
+	6139509072 [label="blocks.0.ffn.experts.1.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139509072 -> 6139046032
+	6139046032 [label=AccumulateGrad]
+	6139045984 -> 6139041088
+	6139045984 [label=IndexBackward0]
+	6139041040 -> 6139045984
+	6139045936 -> 6139041088
+	6139045936 [label=TBackward0]
+	6139051312 -> 6139045936
+	6139508976 [label="blocks.0.ffn.experts.1.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139508976 -> 6139051312
+	6139051312 [label=AccumulateGrad]
+	6139036528 -> 6139040992
+	6139036528 [label=TBackward0]
+	6139049584 -> 6139036528
+	6139509168 [label="blocks.0.ffn.experts.1.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139509168 -> 6139049584
+	6139049584 [label=AccumulateGrad]
+	6139037152 -> 6138933792
+	6139037152 [label=AddmmBackward0]
+	6139036624 -> 6139037152
+	6139509648 [label="blocks.0.ffn.experts.2.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139509648 -> 6139036624
+	6139036624 [label=AccumulateGrad]
+	6139043296 -> 6139037152
+	6139043296 [label=GeluBackward0]
+	6139051360 -> 6139043296
+	6139051360 [label=AddmmBackward0]
+	6139051456 -> 6139051360
+	6139509456 [label="blocks.0.ffn.experts.2.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139509456 -> 6139051456
+	6139051456 [label=AccumulateGrad]
+	6139049632 -> 6139051360
+	6139049632 [label=IndexBackward0]
+	6139041040 -> 6139049632
+	6139045888 -> 6139051360
+	6139045888 [label=TBackward0]
+	6139039696 -> 6139045888
+	6139509360 [label="blocks.0.ffn.experts.2.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139509360 -> 6139039696
+	6139039696 [label=AccumulateGrad]
+	6139035904 -> 6139037152
+	6139035904 [label=TBackward0]
+	6139048144 -> 6139035904
+	6139509552 [label="blocks.0.ffn.experts.2.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139509552 -> 6139048144
+	6139048144 [label=AccumulateGrad]
+	6138933696 -> 6138930096
+	6138933696 [label=ViewBackward0]
+	6139051504 -> 6138933696
+	6139051504 [label=AddmmBackward0]
+	6139047904 -> 6139051504
+	6139510032 [label="blocks.0.ffn.experts.3.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139510032 -> 6139047904
+	6139047904 [label=AccumulateGrad]
+	6139039648 -> 6139051504
+	6139039648 [label=GeluBackward0]
+	6139051552 -> 6139039648
+	6139051552 [label=AddmmBackward0]
+	6139042048 -> 6139051552
+	6139509840 [label="blocks.0.ffn.experts.3.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139509840 -> 6139042048
+	6139042048 [label=AccumulateGrad]
+	6139038304 -> 6139051552
+	6139038304 [label=IndexBackward0]
+	6139041040 -> 6139038304
+	6139046896 -> 6139051552
+	6139046896 [label=TBackward0]
+	6139042240 -> 6139046896
+	6139509744 [label="blocks.0.ffn.experts.3.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139509744 -> 6139042240
+	6139042240 [label=AccumulateGrad]
+	6139037248 -> 6139051504
+	6139037248 [label=TBackward0]
+	6139042192 -> 6139037248
+	6139509936 [label="blocks.0.ffn.experts.3.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139509936 -> 6139042192
+	6139042192 [label=AccumulateGrad]
+	6138922224 -> 6138922560
+	6138922224 [label=ViewBackward0]
+	6138929280 -> 6138922224
+	6138929280 [label=AddmmBackward0]
+	6138925392 -> 6138929280
+	6139628144 [label="blocks.1.attn.out_proj.bias
+ (256)" fillcolor=lightblue]
+	6139628144 -> 6138925392
+	6138925392 [label=AccumulateGrad]
+	6139051408 -> 6138929280
+	6139051408 [label=ViewBackward0]
+	6139042288 -> 6139051408
+	6139042288 [label=ViewBackward0]
+	6139042384 -> 6139042288
+	6139042384 [label=CloneBackward0]
+	6139042480 -> 6139042384
+	6139042480 [label=TransposeBackward0]
+	6139042576 -> 6139042480
+	6139042576 [label=UnsafeViewBackward0]
+	6139044016 -> 6139042576
+	6139044016 [label=BmmBackward0]
+	6139044112 -> 6139044016
+	6139044112 [label=ViewBackward0]
+	6139044256 -> 6139044112
+	6139044256 [label=ExpandBackward0]
+	6139044352 -> 6139044256
+	6139044352 [label=SoftmaxBackward0]
+	6139044448 -> 6139044352
+	6139044448 [label=MaskedFillBackward0]
+	6139044544 -> 6139044448
+	6139044544 [label=DivBackward0]
+	6139044640 -> 6139044544
+	6139044640 [label=UnsafeViewBackward0]
+	6139044736 -> 6139044640
+	6139044736 [label=BmmBackward0]
+	6139044832 -> 6139044736
+	6139044832 [label=ReshapeAliasBackward0]
+	6139044976 -> 6139044832
+	6139044976 [label=ExpandBackward0]
+	6139045072 -> 6139044976
+	6139045072 [label=TransposeBackward0]
+	6139045168 -> 6139045072
+	6139045168 [label=ViewBackward0]
+	6139045264 -> 6139045168
+	6139045264 [label=SplitBackward0]
+	6139045360 -> 6139045264
+	6139045360 [label=ViewBackward0]
+	6139045456 -> 6139045360
+	6139045456 [label=AddmmBackward0]
+	6139045552 -> 6139045456
+	6139627952 [label="blocks.1.attn.qkv_proj.bias
+ (768)" fillcolor=lightblue]
+	6139627952 -> 6139045552
+	6139045552 [label=AccumulateGrad]
+	6139045504 -> 6139045456
+	6139045504 [label=ViewBackward0]
+	6139045648 -> 6139045504
+	6139045648 [label=NativeLayerNormBackward0]
+	6138922272 -> 6139045648
+	6139045840 -> 6139045648
+	6139627664 [label="blocks.1.norm1.weight
+ (256)" fillcolor=lightblue]
+	6139627664 -> 6139045840
+	6139045840 [label=AccumulateGrad]
+	6139045792 -> 6139045648
+	6139627760 [label="blocks.1.norm1.bias
+ (256)" fillcolor=lightblue]
+	6139627760 -> 6139045792
+	6139045792 [label=AccumulateGrad]
+	6139044880 -> 6139045456
+	6139044880 [label=TBackward0]
+	6139048192 -> 6139044880
+	6139627856 [label="blocks.1.attn.qkv_proj.weight
+ (768, 256)" fillcolor=lightblue]
+	6139627856 -> 6139048192
+	6139048192 [label=AccumulateGrad]
+	6139044784 -> 6139044736
+	6139044784 [label=ReshapeAliasBackward0]
+	6139045120 -> 6139044784
+	6139045120 [label=ExpandBackward0]
+	6139045312 -> 6139045120
+	6139045312 [label=TransposeBackward0]
+	6139045600 -> 6139045312
+	6139045600 [label=TransposeBackward0]
+	6139048288 -> 6139045600
+	6139048288 [label=ViewBackward0]
+	6139045264 -> 6139048288
+	6139044064 -> 6139044016
+	6139044064 [label=ReshapeAliasBackward0]
+	6139044400 -> 6139044064
+	6139044400 [label=ExpandBackward0]
+	6139044592 -> 6139044400
+	6139044592 [label=TransposeBackward0]
+	6139044160 -> 6139044592
+	6139044160 [label=ViewBackward0]
+	6139045264 -> 6139044160
+	6139049680 -> 6138929280
+	6139049680 [label=TBackward0]
+	6139042432 -> 6139049680
+	6139628048 [label="blocks.1.attn.out_proj.weight
+ (256, 256)" fillcolor=lightblue]
+	6139628048 -> 6139042432
+	6139042432 [label=AccumulateGrad]
+	6138922512 -> 6138922368
+	6138922512 [label=ViewBackward0]
+	6138936480 -> 6138922512
+	6138936480 [label=IndexPutBackward0]
+	6139043968 -> 6138936480
+	6139043968 [label=IndexPutBackward0]
+	6139050688 -> 6139043968
+	6139050688 [label=IndexPutBackward0]
+	6139044688 -> 6139050688
+	6139044688 [label=AddmmBackward0]
+	6139045024 -> 6139044688
+	6139626320 [label="blocks.1.ffn.experts.0.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139626320 -> 6139045024
+	6139045024 [label=AccumulateGrad]
+	6139045216 -> 6139044688
+	6139045216 [label=GeluBackward0]
+	6139045408 -> 6139045216
+	6139045408 [label=AddmmBackward0]
+	6139044928 -> 6139045408
+	6139626128 [label="blocks.1.ffn.experts.0.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139626128 -> 6139044928
+	6139044928 [label=AccumulateGrad]
+	6139048240 -> 6139045408
+	6139048240 [label=IndexBackward0]
+	6139048384 -> 6139048240
+	6139048384 [label=ViewBackward0]
+	6139046992 -> 6139048384
+	6139046992 [label=NativeLayerNormBackward0]
+	6138922560 -> 6139046992
+	6139046656 -> 6139046992
+	6139628336 [label="blocks.1.norm2.weight
+ (256)" fillcolor=lightblue]
+	6139628336 -> 6139046656
+	6139046656 [label=AccumulateGrad]
+	6139046944 -> 6139046992
+	6139628432 [label="blocks.1.norm2.bias
+ (256)" fillcolor=lightblue]
+	6139628432 -> 6139046944
+	6139046944 [label=AccumulateGrad]
+	6139045696 -> 6139045408
+	6139045696 [label=TBackward0]
+	6139048480 -> 6139045696
+	6139626032 [label="blocks.1.ffn.experts.0.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139626032 -> 6139048480
+	6139048480 [label=AccumulateGrad]
+	6139044304 -> 6139044688
+	6139044304 [label=TBackward0]
+	6139048528 -> 6139044304
+	6139626224 [label="blocks.1.ffn.experts.0.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139626224 -> 6139048528
+	6139048528 [label=AccumulateGrad]
+	6139042336 -> 6139043968
+	6139042336 [label=AddmmBackward0]
+	6139048336 -> 6139042336
+	6139626704 [label="blocks.1.ffn.experts.1.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139626704 -> 6139048336
+	6139048336 [label=AccumulateGrad]
+	6139044208 -> 6139042336
+	6139044208 [label=GeluBackward0]
+	6139046560 -> 6139044208
+	6139046560 [label=AddmmBackward0]
+	6139046464 -> 6139046560
+	6139626512 [label="blocks.1.ffn.experts.1.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139626512 -> 6139046464
+	6139046464 [label=AccumulateGrad]
+	6139046512 -> 6139046560
+	6139046512 [label=IndexBackward0]
+	6139048384 -> 6139046512
+	6139048432 -> 6139046560
+	6139048432 [label=TBackward0]
+	6139046224 -> 6139048432
+	6139626416 [label="blocks.1.ffn.experts.1.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139626416 -> 6139046224
+	6139046224 [label=AccumulateGrad]
+	6139044496 -> 6139042336
+	6139044496 [label=TBackward0]
+	6139046176 -> 6139044496
+	6139626608 [label="blocks.1.ffn.experts.1.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139626608 -> 6139046176
+	6139046176 [label=AccumulateGrad]
+	6139042144 -> 6138936480
+	6139042144 [label=AddmmBackward0]
+	6139046416 -> 6139042144
+	6139627472 [label="blocks.1.ffn.experts.3.net.2.bias
+ (256)" fillcolor=lightblue]
+	6139627472 -> 6139046416
+	6139046416 [label=AccumulateGrad]
+	6139046608 -> 6139042144
+	6139046608 [label=GeluBackward0]
+	6139046368 -> 6139046608
+	6139046368 [label=AddmmBackward0]
+	6139046080 -> 6139046368
+	6139627280 [label="blocks.1.ffn.experts.3.net.0.bias
+ (1024)" fillcolor=lightblue]
+	6139627280 -> 6139046080
+	6139046080 [label=AccumulateGrad]
+	6139046128 -> 6139046368
+	6139046128 [label=IndexBackward0]
+	6139048384 -> 6139046128
+	6139046272 -> 6139046368
+	6139046272 [label=TBackward0]
+	6139049152 -> 6139046272
+	6139627184 [label="blocks.1.ffn.experts.3.net.0.weight
+ (1024, 256)" fillcolor=lightblue]
+	6139627184 -> 6139049152
+	6139049152 [label=AccumulateGrad]
+	6139042528 -> 6139042144
+	6139042528 [label=TBackward0]
+	6139049248 -> 6139042528
+	6139627376 [label="blocks.1.ffn.experts.3.net.2.weight
+ (256, 1024)" fillcolor=lightblue]
+	6139627376 -> 6139049248
+	6139049248 [label=AccumulateGrad]
+	6138930144 -> 6138930528
+	6139628528 [label="final_norm.weight
+ (256)" fillcolor=lightblue]
+	6139628528 -> 6138930144
+	6138930144 [label=AccumulateGrad]
+	6138930960 -> 6138930528
+	6139628624 [label="final_norm.bias
+ (256)" fillcolor=lightblue]
+	6139628624 -> 6138930960
+	6138930960 [label=AccumulateGrad]
+	6138931056 -> 6138927456
+	6138931056 [label=TBackward0]
+	6138922464 -> 6138931056
+	6139628720 [label="lm_head.weight
+ (10000, 256)" fillcolor=lightblue]
+	6139628720 -> 6138922464
+	6138922464 [label=AccumulateGrad]
+	6138932352 -> 6138936768
+	6138932352 [label=MulBackward0]
+	6138933408 -> 6138932352
+	6138933408 [label=SumBackward0]
+	6138922608 -> 6138933408
+	6138922608 [label=StackBackward0]
+	6138930912 -> 6138922608
+	6138930912 [label=MulBackward0]
+	6139049200 -> 6138930912
+	6139049200 [label=SumBackward0]
+	6139045744 -> 6139049200
+	6139045744 [label=MulBackward0]
+	6139051744 -> 6139045744
+	6139051744 [label=MeanBackward1]
+	6139047520 -> 6139051744
+	6139047520 [label=SoftmaxBackward0]
+	6139047424 -> 6139047520
+	6139047424 [label=AddmmBackward0]
+	6139047232 -> 6139047424
+	6139508496 [label="blocks.0.ffn.router.proj.bias
+ (4)" fillcolor=lightblue]
+	6139508496 -> 6139047232
+	6139047232 [label=AccumulateGrad]
+	6139041040 -> 6139047424
+	6139047376 -> 6139047424
+	6139047376 [label=TBackward0]
+	6139047280 -> 6139047376
+	6139508400 [label="blocks.0.ffn.router.proj.weight
+ (4, 256)" fillcolor=lightblue]
+	6139508400 -> 6139047280
+	6139047280 [label=AccumulateGrad]
+	6138933552 -> 6138922608
+	6138933552 [label=MulBackward0]
+	6139051696 -> 6138933552
+	6139051696 [label=SumBackward0]
+	6139047472 -> 6139051696
+	6139047472 [label=MulBackward0]
+	6139047088 -> 6139047472
+	6139047088 [label=MeanBackward1]
+	6139047184 -> 6139047088
+	6139047184 [label=SoftmaxBackward0]
+	6139047040 -> 6139047184
+	6139047040 [label=AddmmBackward0]
+	6139047856 -> 6139047040
+	6139625936 [label="blocks.1.ffn.router.proj.bias
+ (4)" fillcolor=lightblue]
+	6139625936 -> 6139047856
+	6139047856 [label=AccumulateGrad]
+	6139048384 -> 6139047040
+	6139043920 -> 6139047040
+	6139043920 [label=TBackward0]
+	6139048816 -> 6139043920
+	6139625840 [label="blocks.1.ffn.router.proj.weight
+ (4, 256)" fillcolor=lightblue]
+	6139625840 -> 6139048816
+	6139048816 [label=AccumulateGrad]
+	6138936768 -> 6139634768
+}
