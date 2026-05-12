@@ -1,7 +1,7 @@
 import argparse
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,14 +10,24 @@ import numpy as np
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Plot MoE training metrics.")
     parser.add_argument(
-        "run_name",
+        "run_names",
+        nargs="+",
         type=str,
-        help="Run directory name inside runs/, e.g. moe_20260425_145231_4experts_load0.01",
+        help=(
+            "One or two run directory names inside runs/. "
+            "Examples: moe_20260425_145231_4experts_load0.01 "
+            "or moe_... dense_..."
+        ),
+    )
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="If provided with two run_names, also save combined comparison plots and print a markdown table.",
     )
     return parser.parse_args()
 
 
-def load_metric_rows(run_dir: Path) -> List[Dict]:
+def load_all_rows(run_dir: Path) -> List[Dict]:
     metrics_path = run_dir / "metrics.json"
     if not metrics_path.exists():
         raise FileNotFoundError(f"metrics.json not found: {metrics_path}")
@@ -25,10 +35,16 @@ def load_metric_rows(run_dir: Path) -> List[Dict]:
     with metrics_path.open("r", encoding="utf-8") as f:
         rows = json.load(f)
 
-    # Keep only training/eval rows (ignore event-only rows like training_end).
-    step_rows = [row for row in rows if isinstance(row, dict) and "step" in row]
+    if not rows:
+        raise ValueError(f"Empty metrics.json: {metrics_path}")
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def load_step_rows(run_dir: Path) -> List[Dict]:
+    rows = load_all_rows(run_dir=run_dir)
+    step_rows = [row for row in rows if "step" in row]
     if not step_rows:
-        raise ValueError(f"No step rows found in {metrics_path}")
+        raise ValueError(f"No step rows found in {run_dir / 'metrics.json'}")
     return step_rows
 
 
@@ -49,11 +65,22 @@ def save_line_plot(
     y_label: str,
     output_path: Path,
     y_limits: Tuple[float, float] = None,
+    line_styles: Optional[Dict[str, Dict]] = None,
 ) -> None:
     plt.figure(figsize=(8, 5))
     for x, y, label in series:
         if x and y:
-            plt.plot(x, y, marker="o", linewidth=2, markersize=3, label=label)
+            style = (line_styles or {}).get(label, {})
+            plt.plot(
+                x,
+                y,
+                marker=style.get("marker", "o"),
+                linewidth=style.get("linewidth", 2),
+                markersize=style.get("markersize", 3),
+                linestyle=style.get("linestyle", "-"),
+                color=style.get("color"),
+                label=label,
+            )
     plt.title(title)
     plt.xlabel("Step")
     plt.ylabel(y_label)
@@ -195,25 +222,209 @@ def plot_final_usage_heatmap(rows: List[Dict], out_dir: Path, num_experts: int) 
     plt.close()
 
 
+def pick_first_key(rows: List[Dict], keys: List[str]) -> Optional[str]:
+    for key in keys:
+        x, y = get_series(rows, key)
+        if x and y:
+            return key
+    return None
+
+
+def get_training_time_seconds(all_rows: List[Dict]) -> Optional[float]:
+    for row in all_rows:
+        if row.get("event") == "training_end":
+            value = row.get("total_training_time_seconds")
+            if value is None:
+                return None
+            return float(value)
+    return None
+
+
+def get_param_counts(all_rows: List[Dict]) -> Tuple[Optional[int], Optional[int]]:
+    """Reads optional { event: param_counts, total_params, active_params_per_token } rows."""
+    for row in all_rows:
+        if row.get("event") != "param_counts":
+            continue
+        total = row.get("total_params")
+        active = row.get("active_params_per_token")
+        if total is None and active is None:
+            continue
+        return (
+            int(total) if total is not None else None,
+            int(active) if active is not None else None,
+        )
+    return None, None
+
+
+def summarize_run(run_name: str) -> Dict[str, Optional[float]]:
+    run_dir = Path("runs") / run_name
+    all_rows = load_all_rows(run_dir=run_dir)
+    step_rows = [row for row in all_rows if "step" in row]
+
+    _, val_loss = get_series(step_rows, "val_loss")
+    best_val = float(min(val_loss)) if val_loss else None
+    final_val = float(val_loss[-1]) if val_loss else None
+
+    steps, _ = get_series(step_rows, "val_loss")
+    final_step = int(steps[-1]) if steps else None
+
+    total_time_s = get_training_time_seconds(all_rows=all_rows)
+    ms_per_step = None
+    if total_time_s is not None and final_step:
+        # This is "ms per logged training step" if logging every N steps.
+        # Still useful for comparing runs with identical logging cadence.
+        ms_per_step = (float(total_time_s) / float(final_step)) * 1000.0
+
+    return {
+        "best_val_loss": best_val,
+        "final_val_loss": final_val,
+        "final_step": float(final_step) if final_step is not None else None,
+        "total_training_time_seconds": total_time_s,
+        "ms_per_step": ms_per_step,
+    }
+
+
+def print_markdown_comparison_table(run_a: str, run_b: str) -> None:
+    a = summarize_run(run_a)
+    b = summarize_run(run_b)
+    total_a, active_a = get_param_counts(load_all_rows(Path("runs") / run_a))
+    total_b, active_b = get_param_counts(load_all_rows(Path("runs") / run_b))
+
+    def fmt(x: Optional[float], digits: int = 3) -> str:
+        if x is None:
+            return "—"
+        return f"{x:.{digits}f}"
+
+    def fmt_int(x: Optional[int]) -> str:
+        if x is None:
+            return "—"
+        return f"{x:,}"
+
+    print("")
+    print("| Metric | Run A | Run B |")
+    print("|---|---:|---:|")
+    print(f"| Total parameters | {fmt_int(total_a)} | {fmt_int(total_b)} |")
+    print(f"| Active params / token | {fmt_int(active_a)} | {fmt_int(active_b)} |")
+    print(f"| Final step | {fmt(a['final_step'], 0)} | {fmt(b['final_step'], 0)} |")
+    print(f"| Best val loss | {fmt(a['best_val_loss'])} | {fmt(b['best_val_loss'])} |")
+    print(f"| Final val loss | {fmt(a['final_val_loss'])} | {fmt(b['final_val_loss'])} |")
+    print(f"| Total training time (s) | {fmt(a['total_training_time_seconds'], 1)} | {fmt(b['total_training_time_seconds'], 1)} |")
+    print(f"| ms/step (approx) | {fmt(a['ms_per_step'], 3)} | {fmt(b['ms_per_step'], 3)} |")
+    print("")
+    print("Note: ms/step is derived from total_training_time_seconds / final_step and is only comparable if both runs logged at the same cadence.")
+    print("")
+
+
+def comparison_legend_prefix(run_name: str) -> str:
+    """Short label for compare plots (dense_* -> Dense, moe_* -> MoE)."""
+    n = run_name.lower()
+    if n.startswith("dense"):
+        return "Dense"
+    if n.startswith("moe"):
+        return "MoE"
+    return run_name
+
+
+def plot_loss_comparison(run_a: str, run_b: str, out_dir: Path) -> None:
+    rows_a = load_step_rows(run_dir=Path("runs") / run_a)
+    rows_b = load_step_rows(run_dir=Path("runs") / run_b)
+
+    # Dense uses train_loss; MoE uses train_ce_loss/train_total_loss.
+    train_key_a = pick_first_key(rows_a, ["train_loss", "train_ce_loss", "train_total_loss"])
+    train_key_b = pick_first_key(rows_b, ["train_loss", "train_ce_loss", "train_total_loss"])
+
+    series: List[Tuple[List[int], List[float], str]] = []
+    styles: Dict[str, Dict] = {}
+
+    def add_series(rows: List[Dict], key: Optional[str], label: str, color: str, linestyle: str) -> None:
+        if not key:
+            return
+        x, y = get_series(rows, key)
+        if not x:
+            return
+        series.append((x, y, label))
+        styles[label] = {"color": color, "linestyle": linestyle}
+
+    label_a = comparison_legend_prefix(run_a)
+    label_b = comparison_legend_prefix(run_b)
+    add_series(rows_a, train_key_a, f"{label_a} train", color="#1f77b4", linestyle="-")
+    add_series(rows_a, "val_loss", f"{label_a} val", color="#1f77b4", linestyle="--")
+    add_series(rows_b, train_key_b, f"{label_b} train", color="#ff7f0e", linestyle="-")
+    add_series(rows_b, "val_loss", f"{label_b} val", color="#ff7f0e", linestyle="--")
+
+    save_line_plot(
+        series=series,
+        title="Loss Comparison (Dense vs MoE)",
+        y_label="Loss",
+        output_path=out_dir / "loss_comparison_train_and_val.png",
+        line_styles=styles,
+    )
+
+
+def plot_speed_vs_loss(run_a: str, run_b: str, out_dir: Path) -> None:
+    a = summarize_run(run_a)
+    b = summarize_run(run_b)
+
+    xs, ys, labels = [], [], []
+    for run_name, s in [(run_a, a), (run_b, b)]:
+        if s["ms_per_step"] is None or s["best_val_loss"] is None:
+            continue
+        xs.append(float(s["ms_per_step"]))
+        ys.append(float(s["best_val_loss"]))
+        labels.append(comparison_legend_prefix(run_name))
+
+    if not xs:
+        return
+
+    plt.figure(figsize=(7, 4.5))
+    plt.scatter(xs, ys, s=70)
+    for x, y, label in zip(xs, ys, labels):
+        plt.annotate(label, (x, y), textcoords="offset points", xytext=(6, 6))
+    plt.title("Reality Check: Speed vs Quality")
+    plt.xlabel("ms/step (approx)")
+    plt.ylabel("Best val loss")
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(out_dir / "speed_vs_best_val_loss.png", dpi=150)
+    plt.close()
+
+
 def main() -> None:
     args = parse_args()
-    run_name = args.run_name
-    run_dir = Path("runs") / run_name
-    out_dir = Path("plots") / run_name
+    run_names = args.run_names
+    if len(run_names) not in (1, 2):
+        raise ValueError("Provide one run_name (single) or two run_names (comparison).")
+
+    if len(run_names) == 1:
+        run_name = run_names[0]
+        run_dir = Path("runs") / run_name
+        out_dir = Path("plots") / run_name
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        rows = load_step_rows(run_dir=run_dir)
+        num_experts = infer_num_experts(rows=rows)
+
+        plot_loss(rows=rows, out_dir=out_dir)
+        plot_perplexity(rows=rows, out_dir=out_dir)
+        plot_dead_expert_fraction(rows=rows, out_dir=out_dir)
+        plot_routing_entropy(rows=rows, out_dir=out_dir, num_experts=num_experts)
+        plot_min_max_usage(rows=rows, out_dir=out_dir, num_experts=num_experts)
+        plot_usage_deviation(rows=rows, out_dir=out_dir, num_experts=num_experts)
+        plot_final_usage_heatmap(rows=rows, out_dir=out_dir, num_experts=num_experts)
+
+        print(f"Saved plots to: {out_dir}")
+        return
+
+    run_a, run_b = run_names[0], run_names[1]
+    out_dir = Path("plots") / f"compare_{run_a}_vs_{run_b}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = load_metric_rows(run_dir=run_dir)
-    num_experts = infer_num_experts(rows=rows)
+    if args.compare:
+        print_markdown_comparison_table(run_a, run_b)
+        plot_loss_comparison(run_a, run_b, out_dir=out_dir)
+        plot_speed_vs_loss(run_a, run_b, out_dir=out_dir)
 
-    plot_loss(rows=rows, out_dir=out_dir)
-    plot_perplexity(rows=rows, out_dir=out_dir)
-    plot_dead_expert_fraction(rows=rows, out_dir=out_dir)
-    plot_routing_entropy(rows=rows, out_dir=out_dir, num_experts=num_experts)
-    plot_min_max_usage(rows=rows, out_dir=out_dir, num_experts=num_experts)
-    plot_usage_deviation(rows=rows, out_dir=out_dir, num_experts=num_experts)
-    plot_final_usage_heatmap(rows=rows, out_dir=out_dir, num_experts=num_experts)
-
-    print(f"Saved plots to: {out_dir}")
+    print(f"Saved comparison plots to: {out_dir}")
 
 
 if __name__ == "__main__":
