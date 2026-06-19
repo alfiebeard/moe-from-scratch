@@ -15,8 +15,8 @@ checkpoints/
 # Local tokenizer / token buffer caches (see src/data.py)
 .cache/
 
-# Plot images produced by plot_metrics.py (keep graphs/sources only if desired)
-plots/**/*.png
+# Plot images produced by plot_metrics.py
+plots/
 
 # Architecture diagram generator + generated Mermaid
 scripts/moe_arch_diagram.py
