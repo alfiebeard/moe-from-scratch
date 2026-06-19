@@ -40,6 +40,7 @@ Editable install (optional): `uv pip install -e .` puts the `src` package on you
 python train_dense.py    # configs/dense.yaml
 python train_moe.py      # configs/moe.yaml
 python run_inference.py  # edit defaults at top of file (checkpoint path, prompt, device)
+python analyse_routing.py   # edit CHECKPOINT at top of file (after training MoE)
 python plot_metrics.py <run_dir_name>   # e.g. moe_20260428_213736 (folder under runs/)
 ```
 
@@ -61,6 +62,7 @@ In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None`
 | `configs/` | Training YAML |
 | `train_dense.py`, `train_moe.py` | Entry points |
 | `run_inference.py` | Load checkpoint and generate text |
+| `analyse_routing.py` | Per-token expert routing specialisation (needs a local MoE checkpoint) |
 | `plot_metrics.py` | Plot `runs/<name>/metrics.json` (needs `--extra plot`) |
 | `POST_VISUALS.md` | Notes on figures and logging for write-ups |
 
