@@ -1,5 +1,14 @@
 # Mixture of Experts (MoE) from Scratch
 
+This repo covers a series of posts on building and analysing Mixture of Experts models from scratch in PyTorch.
+
+| Post | Tag | Topic |
+|------|-----|-------|
+| 1 — [MoE from Scratch](https://abeard.ai/blog/moe-from-scratch) | `moe-from-scratch` | Architecture, training, routing entropy |
+| 2 — Expert Specialisation | `expert-specialisation` *(coming)* | Mixed-domain training, per-domain routing analysis |
+
+---
+
 This is a from scratch Mixture of Experts (MoE) implementation in PyTorch. It's the code for a walkthrough on **[Mixture of Experts (MoE) from Scratch](https://abeard.ai/blog/moe-from-scratch)**
 
 For years the default story was “scale is all you need”: more data, more compute, more parameters. In a **dense** transformer, though, essentially **every parameter participates in every token prediction**, so capacity and per-step compute climb together. That raises a different question: *do we need the whole network on every forward pass?*
