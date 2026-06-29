@@ -5,7 +5,7 @@ This repo covers a series of posts on building and analysing Mixture of Experts 
 | Post | Tag | Topic |
 |------|-----|-------|
 | 1 — [MoE from Scratch](https://abeard.ai/blog/moe-from-scratch) | `moe-from-scratch` | Architecture, training, routing entropy |
-| 2 — Expert Specialisation | `expert-specialisation` *(coming)* | Mixed-domain training, per-domain routing analysis |
+| 2 — [Expert Specialisation](https://abeard.ai/blog/moe-from-scratch-2) | `moe-from-scratch-2` | Mixed-domain training, per-domain routing analysis |
 
 ---
 
@@ -46,9 +46,10 @@ Editable install (optional): `uv pip install -e .` puts the `src` package on you
 ## Run
 
 ```bash
-python train_dense.py    # configs/dense.yaml
-python train_moe.py      # configs/moe.yaml
-python run_inference.py  # edit defaults at top of file (checkpoint path, prompt, device)
+python train_dense.py       # configs/dense.yaml
+python train_moe.py         # configs/moe.yaml
+python train_moe_mixed.py   # configs/moe_2_domain.yaml (mixed-domain — edit CONFIG_PATH at top)
+python run_inference.py     # edit defaults at top of file (checkpoint path, prompt, device)
 python analyse_routing.py   # edit CHECKPOINT at top of file (after training MoE)
 python plot_metrics.py <run_dir_name>   # e.g. moe_20260428_213736 (folder under runs/)
 ```
@@ -69,7 +70,7 @@ In `run_inference.py`, set **`DEVICE`** (see the block at the top). Use **`None`
 |------|------|
 | `src/` | Models, data loading, metrics utilities |
 | `configs/` | Training YAML |
-| `train_dense.py`, `train_moe.py` | Entry points |
+| `train_dense.py`, `train_moe.py`, `train_moe_mixed.py` | Entry points |
 | `run_inference.py` | Load checkpoint and generate text |
 | `analyse_routing.py` | Per-token expert routing specialisation (needs a local MoE checkpoint) |
 | `plot_metrics.py` | Plot `runs/<name>/metrics.json` (needs `--extra plot`) |
