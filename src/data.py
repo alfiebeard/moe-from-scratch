@@ -35,6 +35,36 @@ def load_splits(
     }
 
 
+def load_splits_mixed(
+    datasets_cfg: list,
+    dev_from_train_pct: float,
+    split_seed: int,
+) -> Dict[str, Dict[str, object]]:
+    # Per-domain train/dev/test splits — mirrors load_splits structure from Post 1
+    domain_splits: Dict[str, Dict[str, object]] = {}
+    for ds_cfg in datasets_cfg:
+        domain = ds_cfg["domain"]
+        hf_config = ds_cfg.get("hf_config") or None
+        dataset = load_dataset(ds_cfg["name"], hf_config) if hf_config else load_dataset(ds_cfg["name"])
+
+        # Train/dev: sample n_samples from the train split, then carve off dev
+        split_data = dataset[ds_cfg["hf_split"]]
+        min_chars = ds_cfg.get("min_chars")
+        if min_chars:
+            split_data = split_data.filter(lambda row, mc=min_chars, tf=ds_cfg["text_field"]: len(row[tf]) >= mc)
+        n = min(ds_cfg["n_samples"], len(split_data))
+        samples = split_data.select(range(n))
+        split = samples.train_test_split(test_size=dev_from_train_pct, seed=split_seed)
+
+        # Test: full HuggingFace validation split, untouched — same as Post 1
+        test_data = dataset[ds_cfg["test_split"]]
+        if min_chars:
+            test_data = test_data.filter(lambda row, mc=min_chars, tf=ds_cfg["text_field"]: len(row[tf]) >= mc)
+
+        domain_splits[domain] = {"train": split["train"], "dev": split["test"], "test": test_data}
+    return domain_splits
+
+
 def build_or_load_tokenizer(
     train_text_iter: Iterable[str],
     vocab_size: int,
@@ -171,4 +201,68 @@ def prepare_data(config: Dict[str, Any]) -> Dict[str, Any]:
         "split_sizes": {name: len(ds) for name, ds in splits.items()},
         "token_counts": {name: int(buf.numel()) for name, buf in token_buffers.items()},
         "vocab_size": tokenizer.get_vocab_size(),
+    }
+
+
+def prepare_mixed_data(config: Dict[str, Any]) -> Dict[str, Any]:
+    data_cfg = config["data"]
+    tok_cfg = config["tokenizer"]
+    vocab_size = tok_cfg["vocab_size"]
+
+    # Per-domain train/dev splits
+    domain_splits = load_splits_mixed(
+        datasets_cfg=data_cfg["datasets"],
+        dev_from_train_pct=data_cfg["dev_from_train_pct"],
+        split_seed=data_cfg["split_seed"],
+    )
+
+    # Train on all domains combined so code and Wikipedia vocabulary is covered
+    all_train_texts = (
+        row[ds_cfg["text_field"]]
+        for ds_cfg in data_cfg["datasets"]
+        for row in domain_splits[ds_cfg["domain"]]["train"]
+    )
+    domains_slug = "_".join(sorted(ds_cfg["domain"] for ds_cfg in data_cfg["datasets"]))
+    tokenizer_path = DEFAULT_TOKENIZER_DIR / f"mixed_{domains_slug}_bpe_{vocab_size}.json"
+    tokenizer = build_or_load_tokenizer(
+        train_text_iter=all_train_texts,
+        vocab_size=vocab_size,
+        tokenizer_path=str(tokenizer_path),
+    )
+
+    # Tokenize each domain into flattened token buffers (with cache)
+    # n_samples is included in the cache path so changing it invalidates old caches
+    domain_buffers: Dict[str, Dict[str, torch.Tensor]] = {}
+    for ds_cfg in data_cfg["datasets"]:
+        domain = ds_cfg["domain"]
+        cache_folder = (
+            DEFAULT_TOKEN_BUFFER_DIR
+            / f"mixed_{domain}_v{vocab_size}_n{ds_cfg['n_samples']}_dev{data_cfg['dev_from_train_pct']}_seed{data_cfg['split_seed']}"
+        )
+        domain_buffers[domain] = build_token_buffers(
+            splits=domain_splits[domain],
+            tokenizer=tokenizer,
+            text_field=ds_cfg["text_field"],
+            cache_dir=cache_folder,
+        )
+
+    domains = list(domain_buffers.keys())
+    return {
+        "tokenizer": tokenizer,
+        "token_buffers": {
+            "train": torch.cat([domain_buffers[d]["train"] for d in domains]),
+            "dev":   torch.cat([domain_buffers[d]["dev"]   for d in domains]),
+            "test":  torch.cat([domain_buffers[d]["test"]  for d in domains]),
+        },
+        "domain_dev_buffers":  {d: domain_buffers[d]["dev"]  for d in domains},
+        "domain_test_buffers": {d: domain_buffers[d]["test"] for d in domains},
+        "vocab_size": tokenizer.get_vocab_size(),
+        "token_counts": {
+            d: {
+                "train": int(domain_buffers[d]["train"].numel()),
+                "dev":   int(domain_buffers[d]["dev"].numel()),
+                "test":  int(domain_buffers[d]["test"].numel()),
+            }
+            for d in domains
+        },
     }

@@ -1,10 +1,13 @@
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
+
+DEFAULT_COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 
 
 def parse_args() -> argparse.Namespace:
@@ -14,15 +17,15 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         type=str,
         help=(
-            "One or two run directory names inside runs/. "
-            "Examples: moe_20260425_145231_4experts_load0.01 "
-            "or moe_... dense_..."
+            "One or more run directory names inside runs/. "
+            "Examples: moe_3_domain_20260624_160610 "
+            "or moe_3_domain_... dense_..."
         ),
     )
     parser.add_argument(
         "--compare",
         action="store_true",
-        help="If provided with two run_names, also save combined comparison plots and print a markdown table.",
+        help="If provided with multiple run_names, save combined comparison plots and print a markdown table.",
     )
     return parser.parse_args()
 
@@ -79,6 +82,7 @@ def save_line_plot(
                 markersize=style.get("markersize", 3),
                 linestyle=style.get("linestyle", "-"),
                 color=style.get("color"),
+                alpha=style.get("alpha", 1.0),
                 label=label,
             )
     plt.title(title)
@@ -94,14 +98,29 @@ def save_line_plot(
     plt.close()
 
 
-def plot_loss(rows: List[Dict], out_dir: Path) -> None:
-    train_x, train_y = get_series(rows, "train_ce_loss")
+def extract_config_stem(run_name: str) -> str:
+    """Strip _YYYYMMDD_HHMMSS timestamp suffix to get the config stem."""
+    return re.sub(r"_\d{8}_\d{6}$", "", run_name)
+
+
+def pick_first_key(rows: List[Dict], keys: List[str]) -> Optional[str]:
+    for key in keys:
+        x, y = get_series(rows, key)
+        if x and y:
+            return key
+    return None
+
+
+def plot_loss(rows: List[Dict], out_dir: Path, stem: str = "") -> None:
+    train_key = pick_first_key(rows, ["train_loss", "train_ce_loss", "train_total_loss"])
+    train_x, train_y = get_series(rows, train_key) if train_key else ([], [])
     val_x, val_y = get_series(rows, "val_loss")
+    filename = f"training_curve_{stem}.png" if stem else "training_curve.png"
     save_line_plot(
-        series=[(train_x, train_y, "train_ce_loss"), (val_x, val_y, "val_loss")],
+        series=[(train_x, train_y, train_key or "train"), (val_x, val_y, "val_loss")],
         title="Train CE Loss and Validation Loss",
         y_label="Loss",
-        output_path=out_dir / "loss_train_ce_and_val.png",
+        output_path=out_dir / filename,
     )
 
 
@@ -137,16 +156,18 @@ def infer_num_experts(rows: List[Dict]) -> int:
     return 2
 
 
-def plot_routing_entropy(rows: List[Dict], out_dir: Path, num_experts: int) -> None:
+def plot_routing_entropy(rows: List[Dict], out_dir: Path, num_experts: int, stem: str = "") -> None:
     x, y = get_series(rows, "routing_entropy")
     if not x:
         return
     max_entropy = float(np.log(num_experts))
+    filename = f"router_entropy_{stem}.png" if stem else "routing_entropy.png"
+    label = stem if stem else "routing_entropy"
     save_line_plot(
-        series=[(x, y, "routing_entropy")],
+        series=[(x, y, label)],
         title="Routing Entropy Over Training",
         y_label="Entropy",
-        output_path=out_dir / "routing_entropy.png",
+        output_path=out_dir / filename,
         y_limits=(0.0, max_entropy),
     )
 
@@ -222,14 +243,6 @@ def plot_final_usage_heatmap(rows: List[Dict], out_dir: Path, num_experts: int) 
     plt.close()
 
 
-def pick_first_key(rows: List[Dict], keys: List[str]) -> Optional[str]:
-    for key in keys:
-        x, y = get_series(rows, key)
-        if x and y:
-            return key
-    return None
-
-
 def get_training_time_seconds(all_rows: List[Dict]) -> Optional[float]:
     for row in all_rows:
         if row.get("event") == "training_end":
@@ -271,8 +284,6 @@ def summarize_run(run_name: str) -> Dict[str, Optional[float]]:
     total_time_s = get_training_time_seconds(all_rows=all_rows)
     ms_per_step = None
     if total_time_s is not None and final_step:
-        # This is "ms per logged training step" if logging every N steps.
-        # Still useful for comparing runs with identical logging cadence.
         ms_per_step = (float(total_time_s) / float(final_step)) * 1000.0
 
     return {
@@ -316,47 +327,67 @@ def print_markdown_comparison_table(run_a: str, run_b: str) -> None:
 
 
 def comparison_legend_prefix(run_name: str) -> str:
-    """Short label for compare plots (dense_* -> Dense, moe_* -> MoE)."""
-    n = run_name.lower()
-    if n.startswith("dense"):
+    """Short label for compare plots: Dense for dense_* runs, config stem otherwise."""
+    if run_name.lower().startswith("dense"):
         return "Dense"
-    if n.startswith("moe"):
-        return "MoE"
-    return run_name
+    return extract_config_stem(run_name)
 
 
-def plot_loss_comparison(run_a: str, run_b: str, out_dir: Path) -> None:
-    rows_a = load_step_rows(run_dir=Path("runs") / run_a)
-    rows_b = load_step_rows(run_dir=Path("runs") / run_b)
-
-    # Dense uses train_loss; MoE uses train_ce_loss/train_total_loss.
-    train_key_a = pick_first_key(rows_a, ["train_loss", "train_ce_loss", "train_total_loss"])
-    train_key_b = pick_first_key(rows_b, ["train_loss", "train_ce_loss", "train_total_loss"])
-
+def plot_loss_comparison(run_names: List[str], out_dir: Path) -> None:
     series: List[Tuple[List[int], List[float], str]] = []
     styles: Dict[str, Dict] = {}
+    stems = [extract_config_stem(r) for r in run_names]
 
-    def add_series(rows: List[Dict], key: Optional[str], label: str, color: str, linestyle: str) -> None:
-        if not key:
-            return
-        x, y = get_series(rows, key)
-        if not x:
-            return
-        series.append((x, y, label))
-        styles[label] = {"color": color, "linestyle": linestyle}
+    for i, (run_name, stem) in enumerate(zip(run_names, stems)):
+        rows = load_step_rows(run_dir=Path("runs") / run_name)
+        train_key = pick_first_key(rows, ["train_loss", "train_ce_loss", "train_total_loss"])
+        color = DEFAULT_COLORS[i % len(DEFAULT_COLORS)]
 
-    label_a = comparison_legend_prefix(run_a)
-    label_b = comparison_legend_prefix(run_b)
-    add_series(rows_a, train_key_a, f"{label_a} train", color="#1f77b4", linestyle="-")
-    add_series(rows_a, "val_loss", f"{label_a} val", color="#1f77b4", linestyle="--")
-    add_series(rows_b, train_key_b, f"{label_b} train", color="#ff7f0e", linestyle="-")
-    add_series(rows_b, "val_loss", f"{label_b} val", color="#ff7f0e", linestyle="--")
+        if train_key:
+            x, y = get_series(rows, train_key)
+            if x:
+                lbl = f"{stem} train"
+                series.append((x, y, lbl))
+                styles[lbl] = {"color": color, "linestyle": "-"}
 
+        x, y = get_series(rows, "val_loss")
+        if x:
+            lbl = f"{stem} val"
+            series.append((x, y, lbl))
+            styles[lbl] = {"color": color, "linestyle": "--"}
+
+    stems_str = "_vs_".join(stems)
     save_line_plot(
         series=series,
-        title="Loss Comparison (Dense vs MoE)",
+        title="Training Loss Comparison",
         y_label="Loss",
-        output_path=out_dir / "loss_comparison_train_and_val.png",
+        output_path=out_dir / f"training_curve_{stems_str}.png",
+        line_styles=styles,
+    )
+
+
+def plot_routing_entropy_comparison(run_names: List[str], out_dir: Path) -> None:
+    series: List[Tuple[List[int], List[float], str]] = []
+    styles: Dict[str, Dict] = {}
+    stems = [extract_config_stem(r) for r in run_names]
+
+    for i, (run_name, stem) in enumerate(zip(run_names, stems)):
+        rows = load_step_rows(run_dir=Path("runs") / run_name)
+        x, y = get_series(rows, "routing_entropy")
+        if not x:
+            continue
+        series.append((x, y, stem))
+        styles[stem] = {"color": DEFAULT_COLORS[i % len(DEFAULT_COLORS)], "linestyle": "-"}
+
+    if not series:
+        return
+
+    stems_str = "_vs_".join(stems)
+    save_line_plot(
+        series=series,
+        title="Routing Entropy Comparison",
+        y_label="Entropy (nats)",
+        output_path=out_dir / f"router_entropy_{stems_str}.png",
         line_styles=styles,
     )
 
@@ -392,11 +423,10 @@ def plot_speed_vs_loss(run_a: str, run_b: str, out_dir: Path) -> None:
 def main() -> None:
     args = parse_args()
     run_names = args.run_names
-    if len(run_names) not in (1, 2):
-        raise ValueError("Provide one run_name (single) or two run_names (comparison).")
 
     if len(run_names) == 1:
         run_name = run_names[0]
+        stem = extract_config_stem(run_name)
         run_dir = Path("runs") / run_name
         out_dir = Path("plots") / run_name
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -404,10 +434,10 @@ def main() -> None:
         rows = load_step_rows(run_dir=run_dir)
         num_experts = infer_num_experts(rows=rows)
 
-        plot_loss(rows=rows, out_dir=out_dir)
+        plot_loss(rows=rows, out_dir=out_dir, stem=stem)
         plot_perplexity(rows=rows, out_dir=out_dir)
         plot_dead_expert_fraction(rows=rows, out_dir=out_dir)
-        plot_routing_entropy(rows=rows, out_dir=out_dir, num_experts=num_experts)
+        plot_routing_entropy(rows=rows, out_dir=out_dir, num_experts=num_experts, stem=stem)
         plot_min_max_usage(rows=rows, out_dir=out_dir, num_experts=num_experts)
         plot_usage_deviation(rows=rows, out_dir=out_dir, num_experts=num_experts)
         plot_final_usage_heatmap(rows=rows, out_dir=out_dir, num_experts=num_experts)
@@ -415,14 +445,17 @@ def main() -> None:
         print(f"Saved plots to: {out_dir}")
         return
 
-    run_a, run_b = run_names[0], run_names[1]
-    out_dir = Path("plots") / f"compare_{run_a}_vs_{run_b}"
+    # Multiple runs: comparison
+    stems = [extract_config_stem(r) for r in run_names]
+    out_dir = Path("plots") / f"compare_{'_vs_'.join(stems)}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.compare:
-        print_markdown_comparison_table(run_a, run_b)
-        plot_loss_comparison(run_a, run_b, out_dir=out_dir)
-        plot_speed_vs_loss(run_a, run_b, out_dir=out_dir)
+        if len(run_names) == 2:
+            print_markdown_comparison_table(run_names[0], run_names[1])
+            plot_speed_vs_loss(run_names[0], run_names[1], out_dir=out_dir)
+        plot_loss_comparison(run_names, out_dir=out_dir)
+        plot_routing_entropy_comparison(run_names, out_dir=out_dir)
 
     print(f"Saved comparison plots to: {out_dir}")
 
